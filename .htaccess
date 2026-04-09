@@ -1,0 +1,20 @@
+# GRÂMASÉDUCTION — Configuration Apache
+
+# Augmenter la limite d'upload pour les images produits
+php_value upload_max_filesize 10M
+php_value post_max_size 12M
+php_value max_execution_time 60
+
+# Sécuriser le dossier uploads (pas d'exécution de PHP dedans)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Bloquer l'exécution PHP dans uploads/
+  RewriteRule ^uploads/.*\.php$ - [F,L]
+</IfModule>
+
+# Headers de sécurité
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+</IfModule>
