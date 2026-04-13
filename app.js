@@ -3,7 +3,15 @@
    Toutes les données viennent de l'API PHP/MySQL
    ==================================================== */
 
-const API = '/gramasedution/api'; // Adapter si nécessaire
+// ── Chemin API ────────────────────────────────────────────────────────
+// Lit la variable window.GRAMAS_API définie dans index.html
+// Fallback : détection automatique
+const API = window.GRAMAS_API || (function() {
+  const parts = window.location.pathname.replace(/\/+$/, '').split('/').filter(Boolean);
+  const folder = parts[0] && parts[0] !== 'index.html' ? parts[0] : null;
+  const base = folder ? '/' + folder + '/api/index.php' : '/api/index.php';
+  return base;
+})();
 
 // ===== STATE =====
 let cart         = JSON.parse(localStorage.getItem('grms_cart') || '[]');
@@ -73,7 +81,6 @@ async function loadCategories() {
     renderCategoryCards(data);
     renderFilterTabs(data);
   } catch (e) {
-    console.error('Erreur chargement catégories', e);
   }
 }
 
@@ -430,43 +437,62 @@ window.showCheckout = function() {
 async function handleOrder(e) {
   e.preventDefault();
   const btn = e.target.querySelector('button[type=submit]');
-  btn.textContent = 'Envoi en cours...';
-  btn.disabled    = true;
+  btn.textContent = 'Envoi...';
+  btn.disabled = true;
+
+  const formData = {
+    nom:       document.getElementById('cNom').value.trim(),
+    prenom:    document.getElementById('cPrenom').value.trim(),
+    telephone: document.getElementById('cTel').value.trim(),
+    adresse:   document.getElementById('cAdresse').value.trim(),
+    ville:     document.getElementById('cVille').value.trim(),
+    message:   document.getElementById('cMessage').value.trim(),
+    email:     document.getElementById('cEmail')?.value.trim() || '',
+    items:     cart.map(i => ({ id: i.id, qty: i.qty, price: i.prix })),
+  };
 
   try {
     const res = await fetch(`${API}/commandes`, {
       method:  'POST',
       headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({
-        nom:       document.getElementById('cNom').value.trim(),
-        prenom:    document.getElementById('cPrenom').value.trim(),
-        telephone: document.getElementById('cTel').value.trim(),
-        adresse:   document.getElementById('cAdresse').value.trim(),
-        ville:     document.getElementById('cVille').value.trim(),
-        message:   document.getElementById('cMessage').value.trim(),
-        email:     document.getElementById('cEmail')?.value.trim() || '',
-        items:     cart.map(i => ({ id: i.id, qty: i.qty, price: i.prix })),
-      }),
+      body:    JSON.stringify(formData),
     });
 
     const data = await res.json();
 
     if (data.success) {
-      cart = [];
-      saveCart();
-      updateCartUI();
+      const articlesText = cart.map(i => `• ${i.nom} x${i.qty} - ${formatPrice(i.prix * i.qty)}`).join('\n');
+      const total = cart.reduce((s, i) => s + i.prix * i.qty, 0);
+
+      // CORRECTION : Utilisation de Template Literals (accents graves) pour éviter l'erreur "Unterminated string literal"
+      const waMsg = encodeURIComponent(
+`🛍 Nouvelle commande GRÂMASÉDUCTION
+━━━━━━━━━━━━━━━━━
+👤 ${formData.prenom} ${formData.nom}
+📞 ${formData.telephone}
+📍 ${formData.adresse}, ${formData.ville}
+━━━━━━━━━━━━━━━━━
+${articlesText}
+━━━━━━━━━━━━━━━━━
+💰 Total : ${formatPrice(total)}
+${formData.message ? '💬 ' + formData.message : ''}
+⏳ En attente de validation`
+      );
+
+      window.open('https://wa.me/22941110458?text=' + waMsg, '_blank');
+      
+      cart = []; saveCart(); updateCartUI();
       document.getElementById('checkoutModal').style.display = 'none';
       document.getElementById('checkoutForm').reset();
-      showToast('🎉 Commande confirmée ! Nous vous contacterons bientôt.', 5000);
+      showToast('Commande envoyée !');
     } else {
-      showToast('❌ ' + (data.error || 'Une erreur est survenue.'), 4000);
+      showToast('Erreur: ' + data.error);
     }
   } catch (err) {
-    showToast('❌ Impossible de joindre le serveur. Vérifiez que PHP est démarré.', 4000);
-    console.error(err);
+    showToast('Erreur de connexion.');
   } finally {
     btn.textContent = 'Confirmer la commande';
-    btn.disabled    = false;
+    btn.disabled = false;
   }
 }
 

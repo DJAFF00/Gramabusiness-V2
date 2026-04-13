@@ -68,7 +68,8 @@
 </div>
 
 <script>
-const API = '/gramasedution/api';
+const _s = window.location.pathname.split('/').filter(Boolean);
+const API = _s.length >= 2 ? '/' + _s[0] + '/api/index.php' : '/api/index.php';
 
 document.getElementById('loginForm').addEventListener('submit', async function(e) {
   e.preventDefault();

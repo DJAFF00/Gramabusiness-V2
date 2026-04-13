@@ -105,7 +105,14 @@
     <button class="sidebar-link" onclick="showSection('produits',this)"><span class="icon">📦</span>Produits</button>
     <button class="sidebar-link" onclick="showSection('categories',this)"><span class="icon">🗂</span>Catégories</button>
     <div class="nav-section-title">Ventes</div>
-    <button class="sidebar-link" onclick="showSection('commandes',this)"><span class="icon">🛒</span>Commandes</button>
+    <button class="sidebar-link" id="sidebarCommandes" onclick="showSection('commandes',this)">
+      <span class="icon">🛒</span>Commandes
+      <span id="badgeAttente" style="display:none;margin-left:auto;background:#ef4444;
+            color:#fff;font-size:0.65rem;font-weight:700;padding:2px 7px;
+            border-radius:50px;min-width:18px;text-align:center;line-height:1.6">
+        0
+      </span>
+    </button>
     <div class="nav-section-title">Compte</div>
     <a class="sidebar-link" href="../index.html"><span class="icon">🌐</span>Voir le site</a>
     <button class="sidebar-link" onclick="logout()"><span class="icon">🚪</span>Déconnexion</button>
@@ -259,7 +266,30 @@
 
 <script>
 // ===== CONFIG =====
-const API = '/gramasedution/api';
+// Chemin API — depuis admin/ on remonte d'un niveau
+// Utilise index.php explicitement (XAMPP peut avoir mod_rewrite inactif)
+const _seg = window.location.pathname.split('/').filter(Boolean);
+const API = _seg.length >= 2 ? '/' + _seg[0] + '/api/index.php' : '/api/index.php';
+
+// ── Rafraîchir le badge toutes les 2 minutes ─────────────────────────
+async function refreshBadge() {
+  try {
+    const res   = await fetch(`${API}/admin/stats`);
+    const stats = await res.json();
+    const badge = document.getElementById('badgeAttente');
+    if (!badge) return;
+    const nb = stats.commandes_en_attente || 0;
+    if (nb > 0) {
+      badge.textContent   = nb;
+      badge.style.display = 'inline-block';
+      document.title      = '(' + nb + ') Admin — GRÂMASÉDUCTION';
+    } else {
+      badge.style.display = 'none';
+      document.title      = 'Admin — GRÂMASÉDUCTION';
+    }
+  } catch (e) {}
+}
+setInterval(refreshBadge, 2 * 60 * 1000); // toutes les 2 minutes
 
 // ===== INIT =====
 document.addEventListener('DOMContentLoaded', async () => {
@@ -350,6 +380,19 @@ async function loadDashboard() {
         <div class="stat-value">${stats.clients}</div>
         <div class="stat-label">Clientes</div>
       </div>`;
+
+    // ── SOLUTION 3 : Mettre à jour le badge rouge ────────────────
+    const badge = document.getElementById('badgeAttente');
+    const nb    = stats.commandes_en_attente || 0;
+    if (nb > 0) {
+      badge.textContent  = nb;
+      badge.style.display = 'inline-block';
+      // Aussi mettre à jour le titre de l'onglet navigateur
+      document.title = '(' + nb + ') Admin — GRÂMASÉDUCTION';
+    } else {
+      badge.style.display = 'none';
+      document.title = 'Admin — GRÂMASÉDUCTION';
+    }
 
     // Commandes récentes
     document.getElementById('recentOrders').innerHTML = stats.recentes?.length

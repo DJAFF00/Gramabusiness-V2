@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GRÂMABUSINESS — Élégance & Féminité</title>
+  <title>GRÂMASÉDUCTION — Élégance & Féminité</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
@@ -133,7 +133,7 @@
 <nav class="navbar" id="navbar">
   <div class="nav-container">
     <div class="nav-logo">
-      <span class="logo-accent">G</span>RÂMABUSINESS
+      <span class="logo-accent">G</span>RÂMASÉDUCTION
     </div>
     <button class="nav-toggle" id="navToggle" aria-label="Menu">
       <span></span><span></span><span></span>
@@ -298,7 +298,7 @@
     <div class="about-text-col">
       <span class="section-tag light">Notre Histoire</span>
       <h2>L'élégance <em>comme mode de vie</em></h2>
-      <p>GRÂMABUSINESS est née d'une passion pour la féminité authentique. Nous croyons que chaque femme mérite de se sentir belle, confiante et unique — chaque jour.</p>
+      <p>GRÂMASÉDUCTION est née d'une passion pour la féminité authentique. Nous croyons que chaque femme mérite de se sentir belle, confiante et unique — chaque jour.</p>
       <p>Nos collections allient esthétique raffinée, matières de qualité et confort irréprochable. De la lingerie aux accessoires, chaque produit est pensé pour sublimer votre personnalité.</p>
       <div class="about-stats">
         <div class="stat">
@@ -445,7 +445,7 @@
     </div>
   </div>
   <div class="footer-bottom">
-    <p>© <span id="footerYear"></span> GRÂMABUSINESS. Tous droits réservés.</p>
+    <p>© <span id="footerYear"></span> GRÂMASÉDUCTION. Tous droits réservés.</p>
     <a href="admin/login.html" class="admin-link">Espace Admin</a>
   </div>
 </footer>
@@ -686,4 +686,19 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 
-<script data-cfasync="false" src="/cdn-cgi/
+
+<script>
+  // Définir le chemin API avant app.js
+  window.GRAMAS_API = (function() {
+    var parts = window.location.pathname.replace(/\/+$/, '').split('/').filter(function(p) {
+      return p && p !== 'index.html';
+    });
+    var folder = parts[0] || '';
+    var base = folder ? '/' + folder + '/api/index.php' : '/api/index.php';
+    console.log('[GRAMAS] API path:', base);
+    return base;
+  })();
+</script>
+<script src="app.js"></script>
+</body>
+</html>

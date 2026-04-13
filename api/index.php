@@ -22,9 +22,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 // Extraire l'URI et la méthode
-$uri    = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-$uri    = preg_replace('#^/gramasedution/api#', '', $uri); // Adapter si sous-dossier différent
-$uri    = trim($uri, '/');
+$uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+
+// Supprimer index.php s'il est dans l'URI (quand mod_rewrite est inactif)
+// Ex: /gramasedution/api/index.php/produits  →  /gramasedution/api/produits
+$uri = preg_replace('#/index\.php#', '', $uri);
+
+// Supprimer le préfixe du dossier projet + /api
+// Ex: /gramasedution/api/produits  →  /produits
+// Ex: /api/produits               →  /produits
+$uri = preg_replace('#^/[^/]+/api#', '', $uri); // avec sous-dossier
+$uri = preg_replace('#^/api#',       '', $uri); // sans sous-dossier
+$uri = trim($uri, '/');
 $method = $_SERVER['REQUEST_METHOD'];
 $parts  = $uri !== '' ? explode('/', $uri) : [];
 $body   = getBody();

@@ -35,31 +35,31 @@ define('BASE_URL', getBaseUrl());
 
 
 
+
 // ============================================
-// NOTIFICATIONS — Telegram + Email (Brevo)
+// NOTIFICATIONS — WhatsApp (UltraMsg) + Email (Brevo)
 // ============================================
 
-// ── TELEGRAM BOT ─────────────────────────────────────────────────────
-// Comment créer ton bot (2 minutes) :
-//   1. Ouvre Telegram, cherche @BotFather
-//   2. Envoie /newbot → donne un nom → reçois le TOKEN
-//   3. Envoie /start à ton bot
-//   4. Va sur : https://api.telegram.org/bot<TON_TOKEN>/getUpdates
-//   5. Copie le "id" dans "chat" → c'est ton CHAT_ID
-define('NOTIF_TELEGRAM_TOKEN',   '8796546502:AAEzGwTy5D4W6OTRHJhWVQIhaFnsHjm1w5Q');   // Ex: '7123456789:AAFxxxxxxxx'
-define('NOTIF_TELEGRAM_CHAT_ID', '8796546502');   // Ex: '123456789'
+// ── WHATSAPP via UltraMsg ─────────────────────────────────────────────
+// Activation (5 minutes, essai gratuit 1 mois) :
+//   1. Va sur https://ultramsg.com → créer un compte
+//   2. Créer une instance → scanner le QR code avec ton WhatsApp Business
+//   3. Copier l'Instance ID et le Token dans les champs ci-dessous
+//   4. Le numéro admin est le numéro WhatsApp Business scanné
+define('NOTIF_ULTRAMSG_TOKEN',    'uux8w71lmj9j2dr4');   // Ex: 'abcd1234xyz'
+define('NOTIF_ULTRAMSG_INSTANCE', 'instance169311');   // Ex: 'instance12345'
+define('NOTIF_WHATSAPP_ADMIN',    '22941110458');   // Ex: '22997112233' (sans + ni espaces)
 
-// ── EMAIL via BREVO (ex-Sendinblue) — gratuit 300 emails/jour ────────
-// Comment créer un compte Brevo :
-//   1. Va sur https://app.brevo.com → créer un compte gratuit
-//   2. Menu → Mon compte → Clés API → Générer une clé
-//   3. Coller la clé ci-dessous
-//   4. Vérifier ton adresse email d'expéditeur dans Brevo
-define('NOTIF_BREVO_API_KEY', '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');      // Ex: 'xkeysib-abc123...'
-define('NOTIF_EMAIL_ADMIN',   'djaffmanakel259451@gmail.com');      // Email admin qui reçoit les alertes
-define('NOTIF_EMAIL_FROM',    'djaffmanakel259451@gmail.com');      // Email expéditeur vérifié sur Brevo
+// ── EMAIL via BREVO ───────────────────────────────────────────────────
+// IMPORTANT pour éviter les spams :
+//   Dans Brevo → Expéditeurs → Ajouter un domaine → utiliser le domaine
+//   gratuit fourni par Brevo (ex: smtp-relay.brevo.com)
+//   OU vérifier ton adresse email dans Paramètres > Expéditeurs
+define('NOTIF_BREVO_API_KEY', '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');
+define('NOTIF_EMAIL_ADMIN',   'djaffmanakel259451@gmail.com');
+define('NOTIF_EMAIL_FROM',    'djaffmanakel259451@gmail.com');
 
-// Mettre false pour désactiver sans supprimer la config
+// false = désactiver sans effacer la config
 define('NOTIF_ENABLED', true);
 
 // ── Connexion PDO unique ───────────────────────────────────────────────────
@@ -103,4 +103,4 @@ function authAdmin(): void {
 function getBody(): array {
     $raw = file_get_contents('php://input');
     return json_decode($raw, true) ?? [];
-};
+}
