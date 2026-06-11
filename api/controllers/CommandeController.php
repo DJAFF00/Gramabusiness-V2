@@ -1,7 +1,6 @@
 <?php
 // ============================================
 // GRÂMASÉDUCTION — CommandeController
-require_once __DIR__ . '/../../NotificationService.php';
 // ============================================
 
 class CommandeController {
@@ -167,25 +166,6 @@ class CommandeController {
             }
 
             $pdo->commit();
-
-            // ── Notifications WhatsApp + Email ─────────────────────
-            if (defined('NOTIF_ENABLED') && NOTIF_ENABLED) {
-                try {
-                    $notif = new NotificationService();
-                    $notif->nouvelleCommande([
-                        'nom'       => trim($body['nom']),
-                        'prenom'    => trim($body['prenom']),
-                        'telephone' => trim($body['telephone']),
-                        'adresse'   => trim($body['adresse']),
-                        'ville'     => trim($body['ville']),
-                        'email'     => trim($body['email'] ?? ''),
-                        'message'   => trim($body['message'] ?? ''),
-                    ], $items, $total);
-                } catch (\Throwable $e) {
-                    // Ne jamais bloquer la commande à cause d'une notif
-                    error_log('[GRAMAS] Notification error: ' . $e->getMessage());
-                }
-            }
 
             jsonResponse([
                 'success'     => true,

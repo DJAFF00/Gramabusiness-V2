@@ -48,10 +48,10 @@ define('BASE_URL', getBaseUrl());
 //   4. Le numéro admin est le numéro WhatsApp Business scanné
 define('NOTIF_ULTRAMSG_TOKEN',    'uux8w71lmj9j2dr4');   // Ex: 'abcd1234xyz'
 define('NOTIF_ULTRAMSG_INSTANCE', 'instance169311');   // Ex: 'instance12345'
-define('NOTIF_WHATSAPP_ADMIN',    '22941110458');   // Ex: '22997112233' (sans + ni espaces)
+define('NOTIF_WHATSAPP_ADMIN',    '22960585950');   // Ex: '22997112233' (sans + ni espaces)
 
 // ── EMAIL via BREVO ───────────────────────────────────────────────────
-// IMPORTANT pour éviter les spams :
+// IMPORTANT pour éviter les spams :-
 //   Dans Brevo → Expéditeurs → Ajouter un domaine → utiliser le domaine
 //   gratuit fourni par Brevo (ex: smtp-relay.brevo.com)
 //   OU vérifier ton adresse email dans Paramètres > Expéditeurs

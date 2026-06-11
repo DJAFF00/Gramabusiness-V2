@@ -19,6 +19,7 @@ let currentFilter = 'tous';
 let currentPage   = 1;
 let currentSlide  = 0;
 let categories    = [];
+const WHATSAPP_NUMBER = '22960585950'; // Le numéro de la propriétaire (sans + ni 00)
 
 // ===== INIT =====
 document.addEventListener('DOMContentLoaded', async () => {
@@ -461,25 +462,32 @@ async function handleOrder(e) {
     const data = await res.json();
 
     if (data.success) {
-      const articlesText = cart.map(i => `• ${i.nom} x${i.qty} - ${formatPrice(i.prix * i.qty)}`).join('\n');
+      // Préparation de la liste des articles pour le message
+      const articlesText = cart.map(i => `• *${i.nom}* (Qté: ${i.qty}) - ${formatPrice(i.prix * i.qty)}`).join('\n');
       const total = cart.reduce((s, i) => s + i.prix * i.qty, 0);
 
-      // CORRECTION : Utilisation de Template Literals (accents graves) pour éviter l'erreur "Unterminated string literal"
-      const waMsg = encodeURIComponent(
-`🛍 Nouvelle commande GRÂMASÉDUCTION
-━━━━━━━━━━━━━━━━━
-👤 ${formData.prenom} ${formData.nom}
-📞 ${formData.telephone}
-📍 ${formData.adresse}, ${formData.ville}
+      // Construction du message pré-rempli pour l'admin
+      const messageText = 
+`Bonjour GRÂMABUSINESS, je souhaite commander :
+
+🛍 *DÉTAILS DE MA COMMANDE*
 ━━━━━━━━━━━━━━━━━
 ${articlesText}
 ━━━━━━━━━━━━━━━━━
-💰 Total : ${formatPrice(total)}
-${formData.message ? '💬 ' + formData.message : ''}
-⏳ En attente de validation`
-      );
+💰 *TOTAL : ${formatPrice(total)}*
 
-      window.open('https://wa.me/22941110458?text=' + waMsg, '_blank');
+👤 *INFOS LIVRAISON*
+• Nom : ${formData.prenom} ${formData.nom}
+• Ville : ${formData.ville}
+• Adresse : ${formData.adresse}
+${formData.message ? '• Note : ' + formData.message : ''}
+
+Merci de me confirmer la disponibilité !`;
+
+      const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(messageText)}`;
+      
+      // Rediriger directement le client vers WhatsApp
+      window.location.href = waUrl;
       
       cart = []; saveCart(); updateCartUI();
       document.getElementById('checkoutModal').style.display = 'none';
